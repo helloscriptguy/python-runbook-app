@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<runbook_template>
+  <!--
+    Master Template Definition for Runbook/Change Implementation Plan Generator
+
+    This XML defines the structure of the 3-sheet Excel workbook:
+    - TabA (Activities): Multiple split activities with datetime ranges and duration formulas
+    - TabB (Summary): Overall change summary with start/end dates
+    - TabC (Details): Reviewer and Implementor contact information
+
+    The Python app reads this template and generates a formatted Excel file.
+    Edit this file to customize column positions, labels, and formula patterns.
+  -->
+
+  <!-- Form fields collected by the GUI -->
+  <form_fields>
+    <field name="change_number" type="text" label="Change No / Task Number" required="true"/>
+    <field name="title" type="text" label="Change Title" required="true"/>
+    <field name="activity_name" type="text" label="Activity Name" required="true"/>
+    <field name="ci_name" type="text" label="CI Name" required="true"/>
+    <field name="start_datetime" type="datetime" label="Start DateTime" required="true" format="dd-mm-yyyy hh:mm"/>
+    <field name="end_datetime" type="datetime" label="End DateTime" required="true" format="dd-mm-yyyy hh:mm"/>
+    <field name="reviewer_name" type="text" label="Reviewer Name" required="true"/>
+    <field name="reviewer_email" type="email" label="Reviewer Email" required="true"/>
+    <field name="implementor_name" type="text" label="Implementor Name" required="true"/>
+    <field name="implementor_email" type="email" label="Implementor Email" required="true"/>
+  </form_fields>
+
+  <!-- Sheet definitions -->
+  <sheets>
+
+    <!-- Tab A: Activities / Split Tasks -->
+    <sheet name="TabA" display_name="Activities">
+      <description>Multiple split activities with start/end times and calculated durations</description>
+
+      <!-- Header row configuration -->
+      <header row="1" style="header">
+        <cell col="0" value="Activity Name" width="25"/>
+        <cell col="1" value="CI Name" width="20"/>
+        <cell col="2" value="Start (dd-mm-yyyy hh:mm)" width="22"/>
+        <cell col="3" value="End (dd-mm-yyyy hh:mm)" width="22"/>
+        <cell col="4" value="Duration (minutes)" width="18"/>
+        <cell col="5" value="Duration (hours)" width="16"/>
+        <cell col="6" value="Duration (days)" width="16"/>
+      </header>
+
+      <!-- Data rows: each activity occupies one row starting from data_start_row -->
+      <data start_row="2" max_rows="10">
+        <!-- Row 1 (index 0) -->
+        <row index="0">
+          <cell col="0" field="activity_name"/>
+          <cell col="1" field="ci_name"/>
+          <cell col="2" field="start_datetime" number_format="dd-mm-yyyy hh:mm"/>
+          <cell col="3" field="end_datetime" number_format="dd-mm-yyyy hh:mm"/>
+          <!-- Duration formulas referencing this row's start/end columns (C and D, 0-indexed = 2,3) -->
+          <cell col="4" formula="=(D{row}-C{row})*1440" number_format="0.0" description="Duration in minutes"/>
+          <cell col="5" formula="=(D{row}-C{row})*24" number_format="0.00" description="Duration in hours"/>
+          <cell col="6" formula="=D{row}-C{row}" number_format="0.00" description="Duration in days"/>
+        </row>
+        <!-- Additional rows follow same pattern; {row} placeholder is replaced with actual Excel row number -->
+      </data>
+
+      <!-- Column widths for better readability -->
+      <column_widths>
+        <width col="0" value="25"/>
+        <width col="1" value="20"/>
+        <width col="2" value="22"/>
+        <width col="3" value="22"/>
+        <width col="4" value="18"/>
+        <width col="5" value="16"/>
+        <width col="6" value="16"/>
+      </column_widths>
+    </sheet>
+
+    <!-- Tab B: Summary / Change Overview -->
+    <sheet name="TabB" display_name="Summary">
+      <description>Overall change summary with key dates and reference</description>
+
+      <cells>
+        <cell row="1" col="0" value="Change Number" style="label" width="25"/>
+        <cell row="1" col="1" field="change_number" style="value" width="30"/>
+
+        <cell row="2" col="0" value="Change Title" style="label" width="25"/>
+        <cell row="2" col="1" field="title" style="value" width="50"/>
+
+        <cell row="4" col="0" value="Overall Start Date" style="label" width="25"/>
+        <cell row="4" col="1" field="start_datetime" number_format="dd-mm-yyyy hh:mm" style="value" width="25"/>
+
+        <cell row="5" col="0" value="Overall End Date" style="label" width="25"/>
+        <cell row="5" col="1" field="end_datetime" number_format="dd-mm-yyyy hh:mm" style="value" width="25"/>
+
+        <cell row="7" col="0" value="Total Duration (days)" style="label" width="25"/>
+        <cell row="7" col="1" formula="=B5-B4" number_format="0.00" style="value" description="Calculated from overall dates"/>
+
+        <cell row="8" col="0" value="Total Duration (hours)" style="label" width="25"/>
+        <cell row="8" col="1" formula="=(B5-B4)*24" number_format="0.00" style="value"/>
+
+        <cell row="9" col="0" value="Total Duration (minutes)" style="label" width="25"/>
+        <cell row="9" col="1" formula="=(B5-B4)*1440" number_format="0.0" style="value"/>
+      </cells>
+
+      <column_widths>
+        <width col="0" value="25"/>
+        <width col="1" value="40"/>
+      </column_widths>
+    </sheet>
+
+    <!-- Tab C: Details / Contacts -->
+    <sheet name="TabC" display_name="Contacts &amp; Details">
+      <description>Reviewer and Implementor contact information for mail/task communication</description>
+
+      <cells>
+        <!-- Reviewer section -->
+        <cell row="1" col="0" value="REVIEWER DETAILS" style="section_header" merge="A1:B1"/>
+        <cell row="2" col="0" value="Reviewer Name" style="label" width="22"/>
+        <cell row="2" col="1" field="reviewer_name" style="value" width="35"/>
+        <cell row="3" col="0" value="Reviewer Email" style="label" width="22"/>
+        <cell row="3" col="1" field="reviewer_email" style="value" width="35"/>
+
+        <!-- Implementor section -->
+        <cell row="5" col="0" value="IMPLEMENTOR DETAILS" style="section_header" merge="A5:B5"/>
+        <cell row="6" col="0" value="Implementor Name" style="label" width="22"/>
+        <cell row="6" col="1" field="implementor_name" style="value" width="35"/>
+        <cell row="7" col="0" value="Implementor Email" style="label" width="22"/>
+        <cell row="7" col="1" field="implementor_email" style="value" width="35"/>
+
+        <!-- Change reference (for mail/task linkage) -->
+        <cell row="9" col="0" value="CHANGE REFERENCE" style="section_header" merge="A9:B9"/>
+        <cell row="10" col="0" value="Change Number" style="label" width="22"/>
+        <cell row="10" col="1" field="change_number" style="value" width="35"/>
+        <cell row="11" col="0" value="Change Title" style="label" width="22"/>
+        <cell row="11" col="1" field="title" style="value" width="50"/>
+      </cells>
+
+      <column_widths>
+        <width col="0" value="22"/>
+        <width col="1" value="40"/>
+      </column_widths>
+    </sheet>
+
+  </sheets>
+
+  <!-- Global styling (referenced by style="..." in cells) -->
+  <styles>
+    <style name="header">
+      <font bold="true" color="FFFFFF" size="11"/>
+      <fill pattern="solid" fg_color="2F5496"/>
+      <alignment horizontal="center" vertical="center" wrap_text="true"/>
+      <border style="thin" color="000000"/>
+    </style>
+    <style name="section_header">
+      <font bold="true" color="FFFFFF" size="11"/>
+      <fill pattern="solid" fg_color="4472C4"/>
+      <alignment horizontal="center" vertical="center"/>
+      <border style="thin" color="000000"/>
+    </style>
+    <style name="label">
+      <font bold="true" size="11"/>
+      <alignment horizontal="left" vertical="center"/>
+      <border style="thin" color="D0D0D0"/>
+    </style>
+    <style name="value">
+      <font size="11"/>
+      <alignment horizontal="left" vertical="center"/>
+      <border style="thin" color="D0D0D0"/>
+    </style>
+  </styles>
+
+</runbook_template>

@@ -1,0 +1,4 @@
+openpyxl>=3.1.0
+tkcalendar>=1.6.1
+# reportlab - only needed to rebuild Runbook_App_Guide.pdf (make_report.py)
+reportlab>=4.0
